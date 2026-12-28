@@ -1,0 +1,69 @@
+{
+  "name": "Stickman Explainer Style Sheet (No Mascot)",
+  "version": "1.0.0",
+  "canvas": {
+    "width": 1920,
+    "height": 1080,
+    "aspectRatio": "16:9",
+    "fps": 30,
+    "background": "#FFFFFF"
+  },
+  "palette": {
+    "background": "#FFFFFF",
+    "ink": "#111111",
+    "shirtDefault": "#6BAED6",
+    "shirtContrastA": "#A63A50",
+    "shirtContrastB": "#6E9F75",
+    "shirtContrastC": "#E0B44C",
+    "calloutRed": "#D9383A",
+    "stickyYellow": "#FFE26A",
+    "corkTan": "#C89B6E",
+    "sweatBlue": "#7AC5F5",
+    "captionMuted": "#52525B"
+  },
+  "stroke": {
+    "outlineWidth": 10,
+    "limbWidth": 11,
+    "calloutWidth": 8,
+    "lineCap": "round",
+    "lineJoin": "round"
+  },
+  "typography": {
+    "headerFont": "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+    "headerWeight": 900,
+    "headerSize": 72,
+    "sideCaptionSize": 36,
+    "subtitleSize": 40
+  },
+  "character": {
+    "style": "minimalist-flat-shirt-stickman",
+    "headShape": "round-white",
+    "headRadius": 68,
+    "torsoHeight": 148,
+    "torsoWidth": 88,
+    "hasMascotTraits": false,
+    "hasHair": false,
+    "hasHat": false,
+    "expressions": [
+      "neutral",
+      "happy",
+      "talk",
+      "shocked",
+      "skeptical",
+      "deadpan"
+    ],
+    "poses": [
+      "neutral",
+      "explain",
+      "shocked",
+      "skeptical"
+    ]
+  },
+  "audio": {
+    "silenceThresholdDb": -35,
+    "minSilenceDurationSec": 0.35,
+    "paddingBeforeSec": 0.08,
+    "paddingAfterSec": 0.12,
+    "targetLoudnessLufs": -16
+  }
+}
