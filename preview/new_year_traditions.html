@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Every Weird New Year Tradition Explained — Stickman Studio</title>
+<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  .stage-shell {
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    background: #FFFFFF;
+    position: relative;
+    overflow: hidden;
+  }
+  .stage-shell svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background: #FFFFFF;
+  }
+  /* Export mode: exact pixel-locked 1920x1080 stage with zero UI chrome */
+  body.export-mode {
+    background: #FFFFFF !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body.export-mode #studioChrome { display: none !important; }
+  body.export-mode #exportRoot {
+    display: block !important;
+    width: 1920px !important;
+    height: 1080px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body.export-mode .stage-shell {
+    width: 1920px !important;
+    height: 1080px !important;
+    border-radius: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+</style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+
+<div id="exportRoot" class="hidden"></div>
+
+<div id="studioChrome" class="max-w-6xl mx-auto px-4 py-4 space-y-4">
+  <!-- Top Bar -->
+  <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+    <div>
+      <h1 class="text-lg font-bold tracking-tight">Every Weird New Year Tradition Explained</h1>
+      <p class="text-xs text-[var(--muted-foreground)]">
+        16:9 · 1920×1080 · Episode #1 Draft (No Mascot Stickman Rig · Voiceover-Ready · 94.0s)
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      <label class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] cursor-pointer hover:opacity-90 flex items-center gap-1.5">
+        <span>Load Voiceover</span>
+        <input id="audioInput" type="file" accept="audio/*" class="hidden" />
+      </label>
+      <button id="motionModeBtn" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] font-medium hover:opacity-90">
+        Motion: On Twos (15 Hz)
+      </button>
+      <button id="subtitleToggleBtn" class="px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] font-medium hover:opacity-90">
+        Subtitles: ON
+      </button>
+    </div>
+  </div>
+
+  <!-- 16:9 Video Stage -->
+  <div id="stageHost" class="rounded-xl border border-[var(--border)] overflow-hidden shadow-sm bg-[#FFFFFF]">
+    <div class="stage-shell" id="stageContainer">
+      <svg id="stage" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Stickman explainer stage"></svg>
+    </div>
+  </div>
+
+  <!-- Playback Controls -->
+  <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 space-y-3">
+    <div class="flex flex-wrap items-center gap-3">
+      <button id="playBtn" class="px-4 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold min-w-[82px]">
+        Play
+      </button>
+      <button id="restartBtn" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-xs font-medium">
+        Restart
+      </button>
+      <input id="scrubber" type="range" min="0" max="94" step="0.05" value="0" class="flex-1 min-w-[160px] accent-[var(--primary)]" />
+      <span id="timeReadout" class="font-mono text-xs tabular-nums text-[var(--muted-foreground)] min-w-[92px] text-right">
+        00:00 / 01:34
+      </span>
+    </div>
+
+    <!-- Chapter Pills -->
+    <div id="chapterStrip" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+  </div>
+
+  <!-- Active Scene Script + Motion Inspector -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+    <div class="md:col-span-2 rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <span id="inspectorTitle" class="text-xs font-bold uppercase tracking-wide">Intro</span>
+        <span id="inspectorPose" class="text-xs font-mono text-[var(--muted-foreground)]">pose: explain · expr: happy</span>
+      </div>
+      <p id="inspectorScript" class="text-sm leading-relaxed"></p>
+      <p id="audioStatus" class="text-xs text-[var(--muted-foreground)]">
+        Audio: Silent v1 draft — load your voiceover above to preview live, or send the file and I will run <code class="px-1 rounded bg-[var(--background)]">scripts/trim_and_time.py</code> to cut dead air &amp; re-sync the MP4.
+      </p>
+    </div>
+    <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-1.5 text-xs">
+      <div class="font-bold uppercase tracking-wide">Frame &amp; Motion Rules Active</div>
+      <ul class="space-y-1 text-[var(--muted-foreground)] list-disc pl-4">
+        <li>5-layer depth stack on stark <code class="font-mono">#FFFFFF</code></li>
+        <li>Hierarchical joint rig (head, torso, arms, legs, shadow)</li>
+        <li><code class="font-mono">easeOutBack</code> overshoot + breathing bob + auto-blink</li>
+        <li>Bendia-style tilted red side asides + sticky notes</li>
+        <li>Impact micro-shake + camera punch-in on beat changes</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<audio id="voiceAudio" preload="auto"></audio>
+
+<script>
+(() => {
+  const TOTAL_DURATION = 94.0;
+  const FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', Helvetica, Arial, sans-serif";
+  const INK = "#111111";
+  const RED = "#D9383A";
+  const YELLOW = "#FFE26A";
+  const CORK = "#C89B6E";
+  const BLUE = "#6BAED6";
+  const MAROON = "#A63A50";
+  const SAGE = "#6E9F75";
+  const MUSTARD = "#E0B44C";
+  const WHITE = "#FFFFFF";
+  const SWEAT = "#7AC5F5";
+
+  const SCENES = [
+    {
+      id: "intro", badge: "INTRO", country: "WORLDWIDE", title: "EVERY NEW YEAR TRADITION", accent: "EXPLAINED",
+      start: 0, end: 7, shirt: BLUE, sticky: "10+ REAL TRADITIONS • 1 GOAL: LUCK",
+      vo: "People around the world don't just count down to midnight. They smash plates, eat grapes in panic, and swing fireballs—all for a better year.",
+      beats: [
+        { at: 0.0, sub: "People don't just count down to midnight...", side: "JUST WATCH.", pose: "explain", expr: "happy" },
+        { at: 3.4, sub: "They smash plates, panic-eat grapes, and swing fire!", side: "TOTALLY NORMAL.", pose: "shocked", expr: "shocked" }
+      ]
+    },
+    {
+      id: "spain", badge: "#1 / 10", country: "SPAIN", title: "SPAIN:", accent: "12 GRAPES IN 12 SECONDS",
+      start: 7, end: 15, shirt: BLUE, sticky: "1909: TOO MANY GRAPES!",
+      vo: "In Spain, you eat twelve grapes at midnight—one for every chime of the clock. Started in 1909 when grape growers had way too many grapes to sell.",
+      beats: [
+        { at: 7.0, sub: "Eat 12 grapes at midnight — 1 per clock chime.", side: "EASY, RIGHT?", pose: "explain", expr: "talk" },
+        { at: 10.0, sub: "Miss the tempo and you're speedrunning choking.", side: "CHOKING FOR LUCK", pose: "shocked", expr: "shocked" },
+        { at: 12.6, sub: "Origin: 1909 Alicante grape surplus turned iconic.", side: "GENIUS MARKETING", pose: "skeptical", expr: "skeptical" }
+      ]
+    },
+    {
+      id: "denmark", badge: "#2 / 10", country: "DENMARK", title: "DENMARK:", accent: "PLATES & CHAIR JUMPS",
+      start: 15, end: 23, shirt: MAROON, sticky: "BIGGER PILE = MORE FRIENDS",
+      vo: "In Denmark, people smash old plates on their friends' doorsteps—bigger pile means more friends. Then they literally stand on a chair and jump into January.",
+      beats: [
+        { at: 15.0, sub: "Smash old plates on your friend's doorstep for love.", side: "BEST FRIEND = MESS", pose: "throw", expr: "happy" },
+        { at: 18.4, sub: "Then stand on a chair and literally jump into January!", side: "DO NOT MISS.", pose: "jump", expr: "talk" },
+        { at: 20.8, sub: "More shards = more friends. Skipping the jump = bad luck.", side: "CLEANUP LATER...", pose: "neutral", expr: "deadpan" }
+      ]
+    },
+    {
+      id: "japan", badge: "#3 / 10", country: "JAPAN", title: "JAPAN:", accent: "108 BELLS & SOBA",
+      start: 23, end: 31, shirt: SAGE, sticky: "JOYA NO KANE: 108 DESIRES",
+      vo: "Japanese Buddhist temples ring their bells 108 times to clear away earthly desires—107 before midnight and the final one in the new year. Plus buckwheat soba noodles for a long life.",
+      beats: [
+        { at: 23.0, sub: "Temples ring bells 108 times to cleanse the old year.", side: "BONG... x108", pose: "explain", expr: "talk" },
+        { at: 26.2, sub: "107 strikes in December, the 108th in January.", side: "PERFECT TIMING", pose: "celebrate", expr: "happy" },
+        { at: 28.6, sub: "Toshikoshi soba noodles symbolize longevity & fresh starts.", side: "SLURP = +100 HP", pose: "slurp", expr: "happy" }
+      ]
+    },
+    {
+      id: "colombia", badge: "#4 / 10", country: "COLOMBIA", title: "COLOMBIA:", accent: "EMPTY SUITCASE WALK",
+      start: 31, end: 39, shirt: MUSTARD, sticky: "EMPTY BAG = FULL PASSPORT",
+      vo: "Want to travel more? In Colombia, you grab an empty suitcase at midnight and take it for a walk around the block to summon adventures.",
+      beats: [
+        { at: 31.0, sub: "Want to travel more next year? Pack... literally nothing.", side: "ZERO PACKING", pose: "explain", expr: "happy" },
+        { at: 34.0, sub: "Walk an empty suitcase around the block at midnight!", side: "AIRPORT ENERGY", pose: "walk", expr: "talk" },
+        { at: 36.6, sub: "Neighbors might stare, but your passport is manifesting.", side: "WHERE'S THE FLIGHT?", pose: "skeptical", expr: "skeptical" }
+      ]
+    },
+    {
+      id: "brazil", badge: "#5 / 10", country: "BRAZIL", title: "BRAZIL:", accent: "7 WAVES IN WHITE",
+      start: 39, end: 47, shirt: "#F4F4F5", sticky: "WHITE = PEACE • 7 WISHES",
+      vo: "In Brazil, millions dress head-to-toe in white, hit the beach, and jump over seven ocean waves—one wish for every wave you clear.",
+      beats: [
+        { at: 39.0, sub: "Dress head-to-toe in white and head straight to the beach.", side: "FRESH DRIP", pose: "neutral", expr: "happy" },
+        { at: 42.0, sub: "Jump 7 ocean waves at midnight — 1 wish per wave!", side: "MIDNIGHT CARDIO", pose: "wavejump", expr: "talk" },
+        { at: 44.8, sub: "Pro tip: don't turn your back on wave number 8.", side: "SOAKED.", pose: "shocked", expr: "shocked" }
+      ]
+    },
+    {
+      id: "philippines", badge: "#6 / 10", country: "PHILIPPINES", title: "PHILIPPINES:", accent: "12 ROUND FRUITS",
+      start: 47, end: 55, shirt: BLUE, sticky: "MEDIA NOCHE: 12 MONTHS",
+      vo: "In the Philippines, round shapes look like coins—so families put twelve different round fruits on the Media Noche table, one for every month of wealth.",
+      beats: [
+        { at: 47.0, sub: "Round shapes look like coins — which means prosperity.", side: "CIRCLE = MONEY", pose: "explain", expr: "happy" },
+        { at: 50.0, sub: "Gather 12 kinds of round fruits for the midnight table!", side: "NO CUBES ALLOWED", pose: "celebrate", expr: "coin" },
+        { at: 52.8, sub: "Oranges, apples, grapes, pomelos — 12 months of abundance.", side: "FRUIT STOCKS UP", pose: "neutral", expr: "happy" }
+      ]
+    },
+    {
+      id: "greece", badge: "#7 / 10", country: "GREECE", title: "GREECE:", accent: "THE LUCKY DOOR ONION",
+      start: 55, end: 63, shirt: SAGE, sticky: "ONION = REBIRTH & GROWTH",
+      vo: "In parts of Greece, people hang a giant onion on their front door on New Year's Eve. Onions sprout new growth out of nowhere—symbolizing renewal and rebirth.",
+      beats: [
+        { at: 55.0, sub: "In parts of Greece, hang a giant onion on your front door.", side: "SHREK APPROVED", pose: "pointRight", expr: "happy" },
+        { at: 58.2, sub: "Onions keep sprouting even when you forget them!", side: "UNSTOPPABLE.", pose: "explain", expr: "talk" },
+        { at: 60.6, sub: "Bonus: smash a pomegranate on the doorstep for abundance.", side: "DOORSTEP DECOR", pose: "skeptical", expr: "deadpan" }
+      ]
+    },
+    {
+      id: "germany", badge: "#8 / 10", country: "GERMANY", title: "GERMANY:", accent: "FISH SCALE IN WALLET",
+      start: 63, end: 71, shirt: MAROON, sticky: "CARP SCALE = COIN MAGNET",
+      vo: "Some German households serve carp for New Year's—then tuck one shiny fish scale inside their wallet all year to attract money.",
+      beats: [
+        { at: 63.0, sub: "Serve carp for New Year's dinner in some German homes.", side: "CLASSIC MEAL", pose: "explain", expr: "talk" },
+        { at: 66.0, sub: "Then slide one shiny fish scale straight into your wallet!", side: "SMELLS LIKE RICH", pose: "pointRight", expr: "happy" },
+        { at: 68.6, sub: "Why? Shiny silver scales look just like little coins.", side: "CASHIER: ...HUH?", pose: "skeptical", expr: "deadpan" }
+      ]
+    },
+    {
+      id: "scotland", badge: "#9 / 10", country: "SCOTLAND", title: "SCOTLAND:", accent: "SWINGING FIREBALLS",
+      start: 71, end: 79, shirt: MUSTARD, sticky: "STONEHAVEN HOGMANAY",
+      vo: "Forget polite sparklers. Every Hogmanay in Stonehaven, Scotland, locals march down High Street swinging blazing balls of fire on wires over their heads.",
+      beats: [
+        { at: 71.0, sub: "Forget sparklers. Stonehaven goes full boss mode.", side: "OH BOY.", pose: "explain", expr: "talk" },
+        { at: 74.0, sub: "Locals swing blazing fireballs on wires right overhead!", side: "DO NOT TRY AT HOME", pose: "fireball", expr: "shocked" },
+        { at: 76.6, sub: "An old Hogmanay ritual to burn away evil spirits.", side: "PURE CINEMA", pose: "celebrate", expr: "happy" }
+      ]
+    },
+    {
+      id: "finland", badge: "#10 / 10", country: "FINLAND", title: "FINLAND:", accent: "MOLTEN TIN FORTUNES",
+      start: 79, end: 87, shirt: BLUE, sticky: "BOAT=TRIP • BIRD=JOY",
+      vo: "In Finland, an old tradition melts tin and pours it into cold water so it freezes into weird shapes—then everyone reads their future from the shadows.",
+      beats: [
+        { at: 79.0, sub: "Pour melted tin into cold water and read the frozen shape.", side: "SCIENCE? MAGIC?", pose: "pointRight", expr: "talk" },
+        { at: 82.0, sub: "Boat = travel. Bird = happiness. Heart = romance.", side: "SQUINTS HARD", pose: "skeptical", expr: "skeptical" },
+        { at: 84.6, sub: "Mine always looks like a lumpy potato.", side: "\"...POTATO?\"", pose: "neutral", expr: "deadpan" }
+      ]
+    },
+    {
+      id: "outro", badge: "WRAP-UP", country: "GLOBAL", title: "DIFFERENT CUSTOMS,", accent: "SAME 3 WISHES",
+      start: 87, end: 94, shirt: BLUE, sticky: "HAPPY NEW YEAR!",
+      vo: "Whether it's burning effigies in Ecuador, eating lentils in Italy, or tossing a wish note into champagne—we all want the same three things: more luck, better health, and a fresh start. Happy New Year!",
+      beats: [
+        { at: 87.0, sub: "Ecuador: effigies • Italy: lentils • Russia: burned wish note", side: "BONUS ROUND", pose: "explain", expr: "happy" },
+        { at: 90.4, sub: "Same 3 wishes: Money, Health & a Fresh Start!", side: "HAPPY NEW YEAR!", pose: "celebrate", expr: "happy" }
+      ]
+    }
+  ];
+
+  // --- Easing helpers ---
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t), 3);
+  const easeOutBack = (t) => {
+    const x = clamp(t);
+    const c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+  };
+  const esc = (s) => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+  // --- Hierarchical stickman pose definitions (angles & IK-like offsets relative to root) ---
+  // Matches the approved stickman style sheet: round white head, flat colored shirt, black stick limbs, oval feet
+  function getPoseCoords(pose, t, talking) {
+    const breath = Math.sin(t * 3.1) * 3.0;
+    const talkBob = talking ? Math.abs(Math.sin(t * 14.0)) * -4.0 : 0;
+    const walkC = Math.sin(t * 11.0);
+    const p = {
+      torsoTilt: 0,
+      headTilt: Math.sin(t * 2.0) * 2.0,
+      bobY: breath + talkBob,
+      scaleX: 1,
+      scaleY: 1,
+      // Arms: [elbowX, elbowY, handX, handY] relative to shoulder (-46/-4, +46/-4)
+      lArm: [-68, 72, -62, 134],
+      rArm: [68, 72, 62, 134],
+      // Legs: [kneeX, kneeY, footX, footY] relative to hip center (0, 148)
+      lLeg: [-24, 218, -32, 290],
+      rLeg: [24, 218, 32, 290],
+      lHand: "mitten",
+      rHand: "point",
+      fx: null
+    };
+
+    switch (pose) {
+      case "explain":
+        p.torsoTilt = -2;
+        p.headTilt = -3 + Math.sin(t * 4) * 2;
+        p.lArm = [-92, 34, -124, -22 + Math.sin(t * 6) * 5];
+        p.rArm = [94, 48, 126, 22 + Math.cos(t * 5) * 4];
+        p.lHand = "pointUp";
+        p.rHand = "open";
+        break;
+      case "pointRight":
+        p.torsoTilt = 4;
+        p.headTilt = 4;
+        p.lArm = [-70, 74, -64, 128];
+        p.rArm = [98, 28, 152, -10 + Math.sin(t * 7) * 5];
+        p.rHand = "pointRight";
+        break;
+      case "shocked":
+        p.torsoTilt = Math.sin(t * 18) * 1.5;
+        p.headTilt = Math.sin(t * 16) * 2.5;
+        p.lArm = [-108, -28, -68, -106];
+        p.rArm = [108, -28, 68, -106];
+        p.lLeg = [-34, 222, -46, 290];
+        p.rLeg = [34, 222, 46, 290];
+        p.fx = "sweat";
+        break;
+      case "skeptical":
+        p.torsoTilt = -2;
+        p.headTilt = 5;
+        p.lArm = [-68, 70, 26, 86];
+        p.rArm = [68, 72, -26, 78];
+        p.lHand = "fist";
+        p.rHand = "fist";
+        break;
+      case "celebrate":
+        p.bobY = -Math.abs(Math.sin(t * 7.5)) * 18;
+        p.scaleY = 1 + Math.sin(t * 15) * 0.03;
+        p.lArm = [-88, -34, -112, -112];
+        p.rArm = [88, -34, 112, -112];
+        p.lLeg = [-36, 218, -50, 286];
+        p.rLeg = [36, 218, 50, 286];
+        break;
+      case "throw": {
+        const swing = Math.sin(t * 6.5);
+        p.torsoTilt = 6 + swing * 7;
+        p.rArm = [92, 16 - swing * 20, 144, -36 - swing * 28];
+        p.lArm = [-84, 48, -116, 18];
+        break;
+      }
+      case "jump":
+      case "wavejump": {
+        const cycle = (t * 1.45) % 1;
+        if (cycle < 0.20) {
+          // Anticipation crouch
+          const c = cycle / 0.20;
+          p.bobY = lerp(0, 26, easeOutCubic(c));
+          p.scaleY = lerp(1, 0.87, c);
+          p.scaleX = lerp(1, 1.11, c);
+          p.lArm = [-80, 68, -96, 108];
+          p.rArm = [80, 68, 96, 108];
+          p.lLeg = [-36, 218, -34, 290];
+          p.rLeg = [36, 218, 34, 290];
+        } else if (cycle < 0.72) {
+          // Air arc + stretch
+          const u = (cycle - 0.20) / 0.52;
+          const arc = 4 * u * (1 - u);
+          p.bobY = -arc * (pose === "wavejump" ? 135 : 120);
+          p.scaleY = 1.07 - 0.07 * Math.abs(u - 0.5) * 2;
+          p.scaleX = 0.94;
+          p.lArm = [-92, -24, -124, -84];
+          p.rArm = [92, -24, 124, -84];
+          p.lLeg = [-36, 212, -52, 268];
+          p.rLeg = [34, 208, 48, 258];
+        } else {
+          // Settle bounce
+          const u = (cycle - 0.72) / 0.28;
+          p.bobY = Math.sin(u * Math.PI) * 14;
+          p.scaleY = 1 - Math.sin(u * Math.PI) * 0.08;
+          p.scaleX = 1 + Math.sin(u * Math.PI) * 0.07;
+        }
+        break;
+      }
+      case "walk":
+        p.torsoTilt = 6;
+        p.bobY = -Math.abs(walkC) * 11;
+        p.lLeg = [walkC * 32 - 6, 212, walkC * 52, 286 - Math.max(0, -walkC) * 14];
+        p.rLeg = [-walkC * 32 + 6, 212, -walkC * 52, 286 - Math.max(0, walkC) * 14];
+        p.lArm = [-76, 46, -110, 82]; // gripping suitcase handle behind
+        p.rArm = [58 + (-walkC) * 26, 62, 68 + (-walkC) * 34, 114];
+        break;
+      case "slurp":
+        p.torsoTilt = 8;
+        p.headTilt = 14 + Math.sin(t * 16) * 2;
+        p.lArm = [-68, 72, -32, 92];
+        p.rArm = [90, 28, 36, -10 + Math.sin(t * 12) * 5];
+        break;
+      case "fireball":
+        p.torsoTilt = Math.sin(t * 7) * 5;
+        p.lArm = [-86, -24 + Math.sin(t * 9) * 16, -98, -96 + Math.cos(t * 9) * 18];
+        p.rArm = [86, -24 - Math.sin(t * 9) * 16, 98, -96 - Math.cos(t * 9) * 18];
+        p.lLeg = [-40, 218, -56, 290];
+        p.rLeg = [40, 218, 56, 290];
+        p.fx = "sweat";
+        break;
+      default:
+        break;
+    }
+    return p;
+  }
+
+  function renderStickman(opts) {
+    const {
+      x, y, scale = 1, shirt = BLUE, pose = "neutral", expr = "neutral",
+      t = 0, flip = false, talking = false, fxOverride = null, sweat = false, blinkOffset = 0
+    } = opts;
+    const p = getPoseCoords(pose, t, talking);
+    const dir = flip ? -1 : 1;
+    const blinkPhase = (t + blinkOffset) % 3.4;
+    const blinking = blinkPhase > 3.24 && expr !== "shocked" && expr !== "coin";
+    const jawOpen = talking ? (Math.sin(t * 16) > 0.15) : false;
+
+    // Ground contact shadow shrinks as stickman rises
+    const lift = Math.max(0, -p.bobY);
+    const shScale = clamp(1 - lift / 260, 0.45, 1);
+
+    // Facial features (clean original comic style matching approved sheet)
+    let faceSvg = "";
+    const drawEyes = (yOff = 0, mode = "dot") => {
+      if (blinking) {
+        return `<path d="M-30 ${-16+yOff} Q-20 ${-10+yOff} -10 ${-16+yOff}" fill="none" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/>
+                <path d="M10 ${-16+yOff} Q20 ${-10+yOff} 30 ${-16+yOff}" fill="none" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/>`;
+      }
+      if (mode === "wide") {
+        return `<circle cx="-22" cy="${-16+yOff}" r="8" fill="${INK}"/><circle cx="22" cy="${-16+yOff}" r="8" fill="${INK}"/>
+                <path d="M-36 ${-2} Q-44 ${-18} -34 ${-34}" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+                <path d="M36 ${-2} Q44 ${-18} 34 ${-34}" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
+      }
+      if (mode === "coin") {
+        return `<circle cx="-21" cy="${-16+yOff}" r="13" fill="#FACC15" stroke="${INK}" stroke-width="4"/>
+                <text x="-21" y="${-11+yOff}" text-anchor="middle" font-family="${FONT}" font-size="16" font-weight="900" fill="${INK}">$</text>
+                <circle cx="21" cy="${-16+yOff}" r="13" fill="#FACC15" stroke="${INK}" stroke-width="4"/>
+                <text x="21" y="${-11+yOff}" text-anchor="middle" font-family="${FONT}" font-size="16" font-weight="900" fill="${INK}">$</text>`;
+      }
+      if (mode === "squint") {
+        return `<ellipse cx="-20" cy="${-14+yOff}" rx="8" ry="4.5" fill="${INK}"/>
+                <ellipse cx="22" cy="${-14+yOff}" rx="8" ry="4.5" fill="${INK}"/>`;
+      }
+      return `<ellipse cx="-20" cy="${-16+yOff}" rx="6.5" ry="11" fill="${INK}"/>
+              <ellipse cx="20" cy="${-16+yOff}" rx="6.5" ry="11" fill="${INK}"/>`;
+    };
+
+    if (expr === "shocked") {
+      faceSvg = `
+        <path d="M-32 -36 Q-20 -44 -8 -34" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+        <path d="M32 -36 Q20 -44 8 -34" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+        ${drawEyes(2, "wide")}
+        <path d="M-24 22 Q-12 10 0 22 Q12 12 24 22" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+      `;
+    } else if (expr === "skeptical") {
+      faceSvg = `
+        <path d="M-34 -32 Q-20 -42 -6 -30" fill="none" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/>
+        <path d="M8 -28 L34 -32" fill="none" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/>
+        ${drawEyes(0, "squint")}
+        <path d="M-16 24 Q2 16 18 20" fill="none" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/>
+      `;
+    } else if (expr === "deadpan") {
+      faceSvg = `
+        <line x1="-32" y1="-28" x2="-8" y2="-28" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/>
+        <line x1="8" y1="-28" x2="32" y2="-28" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/>
+        ${drawEyes(2, "squint")}
+        <line x1="-18" y1="22" x2="18" y2="20" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/>
+      `;
+    } else if (expr === "coin") {
+      faceSvg = `
+        <path d="M-34 -38 Q-20 -46 -6 -38" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+        <path d="M6 -38 Q20 -46 34 -38" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+        ${drawEyes(0, "coin")}
+        <path d="M-24 16 Q0 42 24 16 Z" fill="${INK}"/>
+        <path d="M-13 24 Q0 32 13 24" fill="${RED}"/>
+      `;
+    } else if (expr === "talk" || (expr === "happy" && jawOpen)) {
+      faceSvg = `
+        <path d="M-30 -36 Q-18 -43 -8 -35" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+        <path d="M8 -35 Q18 -43 30 -36" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+        ${drawEyes(0, "dot")}
+        <path d="M-22 14 Q0 40 22 14 Z" fill="${INK}"/>
+        <ellipse cx="0" cy="24" rx="10" ry="6" fill="${RED}"/>
+      `;
+    } else {
+      faceSvg = `
+        <path d="M-28 -36 Q-18 -42 -9 -35" fill="none" stroke="${INK}" stroke-width="4.8" stroke-linecap="round"/>
+        <path d="M9 -35 Q18 -42 28 -36" fill="none" stroke="${INK}" stroke-width="4.8" stroke-linecap="round"/>
+        ${drawEyes(0, "dot")}
+        <path d="M-20 18 Q0 34 20 18" fill="none" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/>
+      `;
+    }
+
+    const showSweat = sweat || fxOverride === "sweat" || p.fx === "sweat";
+    const fxSvg = showSweat ? `
+      <g transform="translate(-84, -84) rotate(-25)">
+        <path d="M0 -18 C12 -2 12 10 0 12 C-12 10 -12 -2 0 -18 Z" fill="${SWEAT}" stroke="${INK}" stroke-width="4"/>
+      </g>
+      <g transform="translate(80, -48) rotate(22) scale(0.8)">
+        <path d="M0 -18 C12 -2 12 10 0 12 C-12 10 -12 -2 0 -18 Z" fill="${SWEAT}" stroke="${INK}" stroke-width="4"/>
+      </g>
+    ` : "";
+
+    return `
+      <g transform="translate(${x.toFixed(1)}, ${y.toFixed(1)}) scale(${(scale * dir).toFixed(3)}, ${scale.toFixed(3)})">
+        <!-- Contact Shadow -->
+        <ellipse cx="0" cy="296" rx="${(68 * shScale).toFixed(1)}" ry="${(14 * shScale).toFixed(1)}" fill="rgba(17,17,17,0.10)"/>
+        <!-- Body Root -->
+        <g transform="translate(0, ${p.bobY.toFixed(1)}) scale(${p.scaleX.toFixed(3)}, ${p.scaleY.toFixed(3)})">
+          <!-- Legs -->
+          <path d="M-22 146 L${p.lLeg[0]} ${p.lLeg[1]} L${p.lLeg[2]} ${p.lLeg[3]}" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M22 146 L${p.rLeg[0]} ${p.rLeg[1]} L${p.rLeg[2]} ${p.rLeg[3]}" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+          <ellipse cx="${p.lLeg[2] - 12}" cy="${p.lLeg[3] + 2}" rx="20" ry="8" fill="${INK}"/>
+          <ellipse cx="${p.rLeg[2] + 12}" cy="${p.rLeg[3] + 2}" rx="20" ry="8" fill="${INK}"/>
+
+          <g transform="rotate(${p.torsoTilt.toFixed(2)}, 0, 146)">
+            <!-- Left Arm -->
+            <path d="M-38 22 L${p.lArm[0]} ${p.lArm[1]} L${p.lArm[2]} ${p.lArm[3]}" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="${p.lArm[2]}" cy="${p.lArm[3]}" r="12" fill="${WHITE}" stroke="${INK}" stroke-width="6"/>
+            <!-- Right Arm -->
+            <path d="M38 22 L${p.rArm[0]} ${p.rArm[1]} L${p.rArm[2]} ${p.rArm[3]}" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="${p.rArm[2]}" cy="${p.rArm[3]}" r="12" fill="${WHITE}" stroke="${INK}" stroke-width="6"/>
+
+            <!-- Flat Shirt Torso (matching approved style sheet) -->
+            <path d="M-40 4 L-66 40 L-44 58 L-38 42 L-46 146 Q0 156 46 146 L38 42 L44 58 L66 40 L40 4 Q0 -6 -40 4 Z"
+                  fill="${shirt}" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/>
+
+            <!-- Head -->
+            <g transform="translate(0, -68) rotate(${p.headTilt.toFixed(2)})">
+              <circle cx="0" cy="0" r="68" fill="${WHITE}" stroke="${INK}" stroke-width="10"/>
+              ${faceSvg}
+            </g>
+            ${fxSvg}
+          </g>
+        </g>
+      </g>
+    `;
+  }
+
+  // --- Shared Bendia-style Frame Chrome ---
+  function renderStickyNote(x, y, text, rot = -3, scale = 1) {
+    const w = Math.max(300, text.length * 14.2 + 56);
+    const cx = w / 2;
+    return `
+      <g transform="translate(${x}, ${y}) rotate(${rot}) scale(${scale.toFixed(3)})">
+        <rect x="6" y="8" width="${w.toFixed(0)}" height="72" rx="4" fill="rgba(0,0,0,0.09)"/>
+        <rect x="0" y="0" width="${w.toFixed(0)}" height="72" rx="4" fill="${YELLOW}" stroke="${INK}" stroke-width="6"/>
+        <circle cx="${cx.toFixed(0)}" cy="-2" r="11" fill="${RED}" stroke="${INK}" stroke-width="4"/>
+        <text x="${cx.toFixed(0)}" y="45" text-anchor="middle" font-family="${FONT}" font-size="21" font-weight="900" fill="${INK}">${esc(text)}</text>
+      </g>
+    `;
+  }
+
+  function renderSideCaption(x, y, text, rot = -5, scale = 1, color = RED) {
+    const w = Math.max(190, text.length * 18.5 + 52);
+    return `
+      <g transform="translate(${x}, ${y}) rotate(${rot}) scale(${scale.toFixed(3)})">
+        <rect x="${-w/2}" y="-28" width="${w}" height="52" rx="10" fill="${WHITE}" stroke="${color}" stroke-width="6" stroke-dasharray="14 6"/>
+        <text x="0" y="7" text-anchor="middle" font-family="${FONT}" font-size="26" font-weight="900" letter-spacing="0.5" fill="${color}">${esc(text)}</text>
+      </g>
+    `;
+  }
+
+  function renderHeader(scene, lt) {
+    const pop = easeOutBack(lt / 0.35);
+    const yOff = (1 - pop) * -40;
+    const progress = clamp(scene.start / TOTAL_DURATION + (lt / TOTAL_DURATION));
+    const fullLen = (scene.title + " " + scene.accent).length;
+    const fontSize = fullLen > 31 ? 54 : fullLen > 24 ? 62 : 68;
+    return `
+      <!-- Top Retention Progress Bar -->
+      <rect x="0" y="0" width="1920" height="9" fill="#F1F5F9"/>
+      <rect x="0" y="0" width="${(1920 * progress).toFixed(1)}" height="9" fill="${RED}"/>
+      <!-- Header Band -->
+      <g transform="translate(0, ${yOff.toFixed(1)})">
+        <rect x="52" y="38" width="182" height="52" rx="10" fill="${INK}"/>
+        <text x="143" y="73" text-anchor="middle" font-family="${FONT}" font-size="25" font-weight="900" fill="${WHITE}">${esc(scene.badge)}</text>
+        <text x="1030" y="99" text-anchor="middle" font-family="${FONT}" font-size="${fontSize}" font-weight="900" fill="${INK}" letter-spacing="-1">
+          ${esc(scene.title)} <tspan fill="${RED}">${esc(scene.accent)}</tspan>
+        </text>
+        <line x1="80" y1="132" x2="1840" y2="132" stroke="${INK}" stroke-width="5" stroke-dasharray="18 14" opacity="0.22"/>
+      </g>
+    `;
+  }
+
+  function renderSubtitle(text, show) {
+    if (!show || !text) return "";
+    const w = Math.min(1680, Math.max(540, text.length * 21 + 90));
+    return `
+      <g transform="translate(960, 1004)">
+        <rect x="${-w/2}" y="-38" width="${w}" height="74" rx="18" fill="${INK}" opacity="0.93"/>
+        <text x="0" y="11" text-anchor="middle" font-family="${FONT}" font-size="34" font-weight="700" fill="${WHITE}">${esc(text)}</text>
+      </g>
+    `;
+  }
+
+  function renderConfetti(t, count = 28) {
+    const colors = [RED, YELLOW, BLUE, SAGE, "#EC4899", "#F97316"];
+    let out = "";
+    for (let i = 0; i < count; i++) {
+      const x = (i * 197 + 90) % 1840 + 40;
+      const speed = 130 + (i % 5) * 42;
+      const y = ((t * speed + i * 73) % 980) + 20;
+      const rot = (t * (80 + (i % 4) * 40) + i * 33) % 360;
+      const c = colors[i % colors.length];
+      out += `<rect x="${x}" y="${y.toFixed(1)}" width="16" height="10" rx="2" fill="${c}" transform="rotate(${rot.toFixed(0)} ${x+8} ${(y+5).toFixed(1)})"/>`;
+    }
+    return out;
+  }
+
+  function renderClock(cx, cy, r, minutesProg) {
+    const minAng = -90 + minutesProg * 360;
+    const hrAng = -90 + (minutesProg / 12) * 30;
+    return `
+      <g transform="translate(${cx}, ${cy})">
+        <circle r="${r}" fill="${WHITE}" stroke="${INK}" stroke-width="10"/>
+        <circle r="${r-14}" fill="none" stroke="${RED}" stroke-width="3" stroke-dasharray="8 10"/>
+        ${[0,30,60,90,120,150,180,210,240,270,300,330].map(a =>
+          `<line x1="0" y1="${-(r-24)}" x2="0" y2="${-(r-10)}" stroke="${INK}" stroke-width="${a%90===0?7:4}" transform="rotate(${a})"/>`
+        ).join("")}
+        <line x1="0" y1="0" x2="0" y2="${-(r*0.46)}" stroke="${INK}" stroke-width="10" stroke-linecap="round" transform="rotate(${hrAng.toFixed(1)})"/>
+        <line x1="0" y1="0" x2="0" y2="${-(r*0.68)}" stroke="${RED}" stroke-width="7" stroke-linecap="round" transform="rotate(${minAng.toFixed(1)})"/>
+        <circle r="11" fill="${INK}"/>
+      </g>
+    `;
+  }
+
+  // --- Scene-Specific Props & Visual Gags ---
+  function renderSceneContent(scene, lt, t, beat) {
+    const pop = easeOutBack(Math.min(1, lt / 0.45));
+    const latePop = easeOutBack(clamp((lt - 4.2) / 0.45));
+    const talking = true;
+
+    switch (scene.sceneType || scene.id) {
+      case "intro": {
+        const boardScale = pop;
+        const clockProg = clamp(lt / 4.0) * 0.98 + 0.02;
+        return `
+          ${lt > 3.2 ? renderConfetti(lt, 30) : ""}
+          <!-- Corkboard Myth Hub (Bendia inspiration) -->
+          <g transform="translate(150, 220) scale(${boardScale.toFixed(3)})">
+            <rect x="0" y="0" width="900" height="580" rx="18" fill="${CORK}" stroke="${INK}" stroke-width="12"/>
+            <rect x="22" y="22" width="856" height="536" rx="8" fill="#D5AE84" stroke="#8C6239" stroke-width="4" stroke-dasharray="12 10"/>
+            <!-- Red Yarn Connections -->
+            <path d="M180 180 L450 290 L720 170 M450 290 L220 430 M450 290 L690 420" fill="none" stroke="${RED}" stroke-width="7"/>
+            <!-- Center Badge -->
+            <g transform="translate(450, 290) rotate(-4)">
+              <rect x="-155" y="-58" width="310" height="116" rx="12" fill="${YELLOW}" stroke="${INK}" stroke-width="8"/>
+              <text x="0" y="-6" text-anchor="middle" font-family="${FONT}" font-size="38" font-weight="900" fill="${RED}">JAN 1ST</text>
+              <text x="0" y="36" text-anchor="middle" font-family="${FONT}" font-size="26" font-weight="900" fill="${INK}">10+ RITUALS</text>
+            </g>
+            <!-- Pinned Mini Cards -->
+            <g transform="translate(185,180) rotate(-6)">
+              <rect x="-112" y="-58" width="224" height="116" rx="8" fill="${WHITE}" stroke="${INK}" stroke-width="6"/>
+              <text x="0" y="9" text-anchor="middle" font-family="${FONT}" font-size="29" font-weight="900" fill="#7C3AED">12 GRAPES</text>
+            </g>
+            <g transform="translate(715,170) rotate(5)">
+              <rect x="-98" y="-58" width="196" height="116" rx="8" fill="${WHITE}" stroke="${INK}" stroke-width="6"/>
+              <text x="0" y="9" text-anchor="middle" font-family="${FONT}" font-size="30" font-weight="900" fill="${RED}">SMASH!</text>
+            </g>
+            <g transform="translate(220,430) rotate(4)">
+              <rect x="-106" y="-56" width="212" height="112" rx="8" fill="${WHITE}" stroke="${INK}" stroke-width="6"/>
+              <text x="0" y="9" text-anchor="middle" font-family="${FONT}" font-size="28" font-weight="900" fill="#EA580C">FIREBALLS</text>
+            </g>
+            <g transform="translate(690,420) rotate(-5)">
+              <rect x="-100" y="-56" width="200" height="112" rx="8" fill="${WHITE}" stroke="${INK}" stroke-width="6"/>
+              <text x="0" y="9" text-anchor="middle" font-family="${FONT}" font-size="28" font-weight="900" fill="#15803D">ONION?</text>
+            </g>
+            <!-- Pins -->
+            ${[[185,126],[715,116],[450,234],[220,378],[690,368]].map(([px,py]) =>
+              `<circle cx="${px}" cy="${py}" r="11" fill="${RED}" stroke="${INK}" stroke-width="4"/>`
+            ).join("")}
+          </g>
+          ${renderClock(1190, 320, 96, clockProg)}
+          ${renderStickman({ x: 1470, y: 540, scale: 1.12, shirt: BLUE, pose: beat.pose, expr: beat.expr, t, talking })}
+          ${renderSideCaption(1635, 345, beat.side, 6, easeOutBack(clamp((lt % 3.4) / 0.35)))}
+        `;
+      }
+
+      case "spain": {
+        const grapeCount = Math.min(12, Math.floor(lt * 1.9) + 1);
+        const arc = (lt * 2.2) % 1;
+        const gx = lerp(520, 1215, easeOutCubic(arc));
+        const gy = lerp(540, 480, arc) - Math.sin(arc * Math.PI) * 140;
+        const rings = Math.sin(lt * 12) > 0;
+        return `
+          ${renderClock(360, 410, 165, grapeCount / 12)}
+          <g transform="translate(360, 650)">
+            <rect x="-150" y="-42" width="300" height="84" rx="16" fill="${RED}" stroke="${INK}" stroke-width="8"/>
+            <text x="0" y="16" text-anchor="middle" font-family="${FONT}" font-size="48" font-weight="900" fill="${WHITE}">${grapeCount} / 12</text>
+          </g>
+          ${rings ? `<circle cx="360" cy="410" r="196" fill="none" stroke="${RED}" stroke-width="7" stroke-dasharray="20 18"/>` : ""}
+          <!-- Flying Grape Cluster -->
+          <g transform="translate(760, 580) scale(${pop.toFixed(3)})">
+            <circle cx="0" cy="-20" r="30" fill="#7E22CE" stroke="${INK}" stroke-width="6"/>
+            <circle cx="-34" cy="10" r="30" fill="#9333EA" stroke="${INK}" stroke-width="6"/>
+            <circle cx="34" cy="10" r="30" fill="#6B21A8" stroke="${INK}" stroke-width="6"/>
+            <circle cx="-16" cy="46" r="28" fill="#7E22CE" stroke="${INK}" stroke-width="6"/>
+            <circle cx="22" cy="48" r="28" fill="#9333EA" stroke="${INK}" stroke-width="6"/>
+            <path d="M0 -50 Q10 -86 38 -82" fill="none" stroke="#15803D" stroke-width="8" stroke-linecap="round"/>
+          </g>
+          <!-- Flying Grape into mouth -->
+          <circle cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" r="22" fill="#9333EA" stroke="${INK}" stroke-width="6"/>
+          <path d="M520 530 Q860 320 1190 470" fill="none" stroke="${RED}" stroke-width="5" stroke-dasharray="14 14" opacity="0.45"/>
+          ${renderStickman({ x: 1290, y: 540, scale: 1.15, shirt: BLUE, pose: beat.pose, expr: beat.expr, t, flip: true, talking })}
+          ${renderSideCaption(1560, 355, beat.side, 6, pop)}
+          ${lt > 4.2 ? renderStickyNote(620, 215, scene.sticky, -3, latePop) : ""}
+        `;
+      }
+
+      case "denmark": {
+        const hitProg = (lt * 0.9) % 1;
+        const px = lerp(580, 1210, hitProg);
+        const py = lerp(470, 560, hitProg) - Math.sin(hitProg * Math.PI) * 190;
+        const smashed = hitProg > 0.85 || lt > 2.2;
+        return `
+          <!-- Friend's Door -->
+          <g transform="translate(1220, 250)">
+            <rect x="0" y="0" width="230" height="520" rx="12" fill="#B45309" stroke="${INK}" stroke-width="10"/>
+            <rect x="30" y="34" width="170" height="190" fill="#92400E" stroke="${INK}" stroke-width="6"/>
+            <rect x="30" y="255" width="170" height="220" fill="#92400E" stroke="${INK}" stroke-width="6"/>
+            <circle cx="195" cy="270" r="14" fill="${YELLOW}" stroke="${INK}" stroke-width="5"/>
+          </g>
+          <!-- Growing Pile of Broken Plates -->
+          <g transform="translate(1290, 780)">
+            <polygon points="-140,10 -70,-42 -20,10" fill="${WHITE}" stroke="${INK}" stroke-width="6"/>
+            <polygon points="-50,10 15,-56 70,10" fill="#E2E8F0" stroke="${INK}" stroke-width="6"/>
+            <polygon points="30,10 95,-38 150,10" fill="${WHITE}" stroke="${INK}" stroke-width="6"/>
+            ${smashed ? `<polygon points="-110,-28 -45,-82 5,-32" fill="${WHITE}" stroke="${INK}" stroke-width="6"/>
+            <path d="M-30 -60 L-50 -110 M20 -65 L52 -118 M-80 -45 L-130 -88" stroke="${RED}" stroke-width="6" stroke-linecap="round"/>` : ""}
+          </g>
+          <!-- Wooden Chair -->
+          <g transform="translate(465, 680)">
+            <rect x="0" y="0" width="150" height="24" rx="6" fill="#D97706" stroke="${INK}" stroke-width="8"/>
+            <rect x="12" y="24" width="18" height="116" fill="#B45309" stroke="${INK}" stroke-width="7"/>
+            <rect x="120" y="24" width="18" height="116" fill="#B45309" stroke="${INK}" stroke-width="7"/>
+            <rect x="0" y="-110" width="22" height="115" fill="#D97706" stroke="${INK}" stroke-width="8"/>
+          </g>
+          <!-- Flying Plate -->
+          <ellipse cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" rx="38" ry="12" fill="${WHITE}" stroke="${INK}" stroke-width="6" transform="rotate(${(hitProg*380).toFixed(0)} ${px.toFixed(1)} ${py.toFixed(1)})"/>
+          ${renderStickman({ x: 545, y: lt > 3.2 && lt < 5.6 ? 468 : 540, scale: 0.96, shirt: MAROON, pose: beat.pose, expr: beat.expr, t, talking })}
+          ${renderSideCaption(905, 320, beat.side, -5, pop)}
+          ${lt > 4.2 ? renderStickyNote(1425, 210, scene.sticky, 4, latePop) : ""}
+        `;
+      }
+
+      case "japan": {
+        const swing = Math.sin(lt * 3.8) * 14;
+        const chimes = Math.min(108, Math.floor(lt * 16) + 12);
+        const pulse = Math.abs(Math.sin(lt * 3.8)) > 0.85;
+        return `
+          <!-- Temple Bell Beam -->
+          <rect x="200" y="210" width="540" height="32" rx="6" fill="#7C2D12" stroke="${INK}" stroke-width="9"/>
+          <rect x="240" y="242" width="32" height="530" fill="#9A3412" stroke="${INK}" stroke-width="8"/>
+          <rect x="668" y="242" width="32" height="530" fill="#9A3412" stroke="${INK}" stroke-width="8"/>
+          <!-- Swinging Bronze Bell -->
+          <g transform="translate(470, 242) rotate(${swing.toFixed(1)})">
+            <rect x="-18" y="0" width="36" height="56" fill="#374151" stroke="${INK}" stroke-width="7"/>
+            <path d="M-92 310 Q-84 95 0 70 Q84 95 92 310 Z" fill="#4B5563" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>
+            <line x1="-88" y1="240" x2="88" y2="240" stroke="#FBBF24" stroke-width="8"/>
+            <line x1="-70" y1="160" x2="70" y2="160" stroke="#FBBF24" stroke-width="6"/>
+            <circle cx="0" cy="275" r="22" fill="#FBBF24" stroke="${INK}" stroke-width="6"/>
+          </g>
+          ${pulse ? `
+            <path d="M295 450 Q260 510 295 570" fill="none" stroke="${RED}" stroke-width="8" stroke-linecap="round"/>
+            <path d="M645 450 Q680 510 645 570" fill="none" stroke="${RED}" stroke-width="8" stroke-linecap="round"/>
+          ` : ""}
+          <g transform="translate(470, 680)">
+            <rect x="-130" y="-38" width="260" height="74" rx="14" fill="${INK}"/>
+            <text x="0" y="13" text-anchor="middle" font-family="${FONT}" font-size="38" font-weight="900" fill="${YELLOW}">${chimes} / 108</text>
+          </g>
+          <!-- Steaming Soba Bowl -->
+          <g transform="translate(1060, 600) scale(${pop.toFixed(3)})">
+            <path d="M-120 0 Q-110 110 0 115 Q110 110 120 0 Z" fill="${RED}" stroke="${INK}" stroke-width="9"/>
+            <ellipse cx="0" cy="0" rx="120" ry="30" fill="#92400E" stroke="${INK}" stroke-width="8"/>
+            <path d="M-75 -6 Q-20 -26 40 -4 Q75 -16 90 -2" fill="none" stroke="#FDE68A" stroke-width="10" stroke-linecap="round"/>
+            <!-- Lifting Noodles -->
+            <path d="M-10 -8 Q-6 -90 25 -150 M15 -8 Q18 -90 35 -150" fill="none" stroke="#FDE68A" stroke-width="9" stroke-linecap="round"/>
+            <line x1="-20" y1="-155" x2="120" y2="-135" stroke="#B45309" stroke-width="10" stroke-linecap="round"/>
+            <path d="M-50 -50 Q-66 -90 -46 -125" fill="none" stroke="#94A3B8" stroke-width="5" stroke-linecap="round" opacity="${(0.4+Math.sin(t*5)*0.3).toFixed(2)}"/>
+            <path d="M55 -55 Q38 -95 58 -130" fill="none" stroke="#94A3B8" stroke-width="5" stroke-linecap="round" opacity="${(0.4+Math.cos(t*5)*0.3).toFixed(2)}"/>
+          </g>
+          ${renderStickman({ x: 1410, y: 540, scale: 1.12, shirt: SAGE, pose: beat.pose, expr: beat.expr, t, flip: true, talking })}
+          ${renderSideCaption(1050, 325, beat.side, -4, pop)}
+          ${lt > 4.2 ? renderStickyNote(1335, 195, scene.sticky, 3, latePop) : ""}
+        `;
+      }
+
+      case "colombia": {
+        const scrollX = (lt * 210) % 420;
+        const walkerX = 760 + Math.sin(lt * 1.4) * 110;
+        const bagBounce = Math.abs(Math.sin(lt * 11)) * -8;
+        return `
+          <!-- Sidewalk Scroll -->
+          <line x1="80" y1="760" x2="1840" y2="760" stroke="${INK}" stroke-width="9"/>
+          ${[0,1,2,3,4,5].map(i => {
+            const x = 180 + i * 360 - scrollX;
+            return `<rect x="${x.toFixed(1)}" y="786" width="120" height="14" rx="7" fill="#CBD5E1"/>`;
+          }).join("")}
+          <!-- Rolling City Blocks Silhouette -->
+          ${[0,1,2,3,4].map(i => {
+            const bx = 200 + i * 420 - scrollX;
+            const bh = 140 + (i % 3) * 65;
+            return `<g opacity="0.16">
+              <rect x="${bx.toFixed(1)}" y="${760 - bh}" width="180" height="${bh}" fill="#64748B" rx="8"/>
+              <rect x="${(bx+32).toFixed(1)}" y="${760 - bh + 32}" width="32" height="32" fill="${WHITE}"/>
+              <rect x="${(bx+110).toFixed(1)}" y="${760 - bh + 32}" width="32" height="32" fill="${WHITE}"/>
+            </g>`;
+          }).join("")}
+          <!-- Empty Suitcase -->
+          <g transform="translate(${(walkerX - 245).toFixed(1)}, ${(615 + bagBounce).toFixed(1)}) rotate(-6)">
+            <line x1="85" y1="0" x2="128" y2="-45" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>
+            <rect x="0" y="0" width="170" height="118" rx="14" fill="${RED}" stroke="${INK}" stroke-width="9"/>
+            <rect x="16" y="16" width="138" height="86" rx="6" fill="#EF4444" stroke="${INK}" stroke-width="4" stroke-dasharray="10 8"/>
+            <text x="85" y="68" text-anchor="middle" font-family="${FONT}" font-size="28" font-weight="900" fill="${WHITE}">EMPTY</text>
+            <circle cx="30" cy="128" r="14" fill="${INK}"/>
+            <circle cx="140" cy="128" r="14" fill="${INK}"/>
+          </g>
+          ${renderStickman({ x: walkerX, y: 465, scale: 1.0, shirt: MUSTARD, pose: beat.pose === "skeptical" ? "skeptical" : "walk", expr: beat.expr, t, talking })}
+          <!-- Deadpan Neighbor Watching -->
+          ${renderStickman({ x: 1510, y: 495, scale: 0.9, shirt: BLUE, pose: "skeptical", expr: "deadpan", t, flip: true, blinkOffset: 1.4 })}
+          ${renderSideCaption(walkerX + 80, 290, beat.side, -4, pop)}
+          ${lt > 4.2 ? renderStickyNote(1320, 195, scene.sticky, 4, latePop) : ""}
+        `;
+      }
+
+      case "brazil": {
+        const waveNum = Math.min(7, Math.floor(lt * 1.15) + 1);
+        const wOff = (lt * 200) % 240;
+        const makeWavePath = (yBase, color, offset) => {
+          let d = `M -240 ${yBase} `;
+          for (let wx = -240; wx <= 2160; wx += 120) {
+            d += `Q ${wx + 60 + offset} ${yBase - 62} ${wx + 120 + offset} ${yBase} `;
+          }
+          return `<path d="${d} L2200 940 L-240 940 Z" fill="${color}" stroke="${INK}" stroke-width="8"/>`;
+        };
+        return `
+          <!-- Bright Sun & Wish Stars -->
+          <circle cx="310" cy="280" r="72" fill="${YELLOW}" stroke="${INK}" stroke-width="8"/>
+          <g transform="translate(1540, 285)">
+            <rect x="-110" y="-44" width="220" height="88" rx="18" fill="#2563EB" stroke="${INK}" stroke-width="8"/>
+            <text x="0" y="16" text-anchor="middle" font-family="${FONT}" font-size="44" font-weight="900" fill="${WHITE}">${waveNum} / 7</text>
+          </g>
+          ${makeWavePath(760, "#93C5FD", -wOff * 0.7)}
+          ${renderStickman({ x: 860, y: 460, scale: 1.05, shirt: "#F8FAFC", pose: beat.pose, expr: beat.expr, t, talking })}
+          ${makeWavePath(805, "#3B82F6", wOff * 0.55)}
+          ${renderSideCaption(1210, 325, beat.side, 5, pop, "#2563EB")}
+          ${lt > 4.2 ? renderStickyNote(480, 225, scene.sticky, -3, latePop) : ""}
+        `;
+      }
+
+      case "philippines": {
+        const fruits = [
+          { x: 560, y: 540, r: 46, c: "#F97316", lbl: "🍊" },
+          { x: 660, y: 540, r: 44, c: "#EF4444" },
+          { x: 760, y: 540, r: 48, c: "#22C55E" },
+          { x: 860, y: 540, r: 46, c: "#EAB308" },
+          { x: 960, y: 540, r: 44, c: "#A855F7" },
+          { x: 1060, y: 540, r: 48, c: "#F97316" },
+          { x: 615, y: 455, r: 44, c: "#FACC15" },
+          { x: 715, y: 455, r: 46, c: "#EC4899" },
+          { x: 815, y: 455, r: 44, c: "#3B82F6" },
+          { x: 915, y: 455, r: 46, c: "#EF4444" },
+          { x: 1015, y: 455, r: 42, c: "#84CC16" },
+          { x: 815, y: 372, r: 52, c: "#F97316" }
+        ];
+        return `
+          <!-- Media Noche Table -->
+          <rect x="460" y="582" width="710" height="32" rx="8" fill="#B45309" stroke="${INK}" stroke-width="9"/>
+          <rect x="515" y="614" width="32" height="170" fill="#92400E" stroke="${INK}" stroke-width="8"/>
+          <rect x="1080" y="614" width="32" height="170" fill="#92400E" stroke="${INK}" stroke-width="8"/>
+          <!-- 12 Round Fruits Bouncing In -->
+          ${fruits.map((f, i) => {
+            const p = easeOutBack(clamp((lt - i * 0.22) / 0.4));
+            if (p <= 0.01) return "";
+            return `<g transform="translate(${f.x}, ${(f.y - (1-p)*180).toFixed(1)}) scale(${p.toFixed(3)})">
+              <circle r="${f.r}" fill="${f.c}" stroke="${INK}" stroke-width="7"/>
+              <circle cx="${-f.r*0.3}" cy="${-f.r*0.3}" r="${f.r*0.18}" fill="rgba(255,255,255,0.45)"/>
+            </g>`;
+          }).join("")}
+          <!-- Coin Sparkles -->
+          ${[0,1,2].map(i => {
+            const cy = 280 - ((lt * 70 + i * 50) % 120);
+            const cx = 640 + i * 170;
+            return `<g transform="translate(${cx}, ${cy.toFixed(1)})">
+              <circle r="24" fill="#FACC15" stroke="${INK}" stroke-width="5"/>
+              <text y="9" text-anchor="middle" font-family="${FONT}" font-size="28" font-weight="900" fill="${INK}">$</text>
+            </g>`;
+          }).join("")}
+          ${renderStickman({ x: 1410, y: 520, scale: 1.12, shirt: BLUE, pose: beat.pose, expr: beat.expr, t, flip: true, talking })}
+          ${renderSideCaption(1390, 290, beat.side, 4, pop, "#CA8A04")}
+          ${lt > 4.2 ? renderStickyNote(130, 210, scene.sticky, -3, latePop) : ""}
+        `;
+      }
+
+      case "greece": {
+        const sway = Math.sin(lt * 2.6) * 7;
+        return `
+          <!-- Greek Front Door -->
+          <g transform="translate(880, 200)">
+            <rect x="0" y="0" width="300" height="585" rx="14" fill="#2563EB" stroke="${INK}" stroke-width="11"/>
+            <rect x="34" y="34" width="232" height="230" fill="#1D4ED8" stroke="${INK}" stroke-width="7"/>
+            <rect x="34" y="294" width="232" height="250" fill="#1D4ED8" stroke="${INK}" stroke-width="7"/>
+            <circle cx="255" cy="295" r="15" fill="${YELLOW}" stroke="${INK}" stroke-width="6"/>
+          </g>
+          <!-- Giant Sprouting Hanging Onion -->
+          <g transform="translate(1030, 325) rotate(${sway.toFixed(1)})">
+            <line x1="0" y1="0" x2="0" y2="95" stroke="${RED}" stroke-width="8"/>
+            <path d="M-8 96 Q-24 25 -54 12 M0 96 Q0 18 12 -6 M8 96 Q28 32 56 22" fill="none" stroke="#16A34A" stroke-width="10" stroke-linecap="round"/>
+            <path d="M0 80 C76 115 84 220 0 236 C-84 220 -76 115 0 80 Z" fill="#E9D5FF" stroke="${INK}" stroke-width="9"/>
+            <path d="M0 92 C40 120 44 210 0 232 C-44 210 -40 120 0 92 Z" fill="#D8B4FE" stroke="${INK}" stroke-width="5" opacity="0.7"/>
+          </g>
+          <!-- Smashed Pomegranate at doorstep -->
+          <g transform="translate(1030, 795)">
+            <circle cx="-18" cy="-16" r="30" fill="#BE123C" stroke="${INK}" stroke-width="7"/>
+            <circle cx="24" cy="-10" r="24" fill="#E11D48" stroke="${INK}" stroke-width="6"/>
+            <circle cx="52" cy="4" r="9" fill="#FB7185"/>
+            <circle cx="-58" cy="4" r="9" fill="#FB7185"/>
+          </g>
+          ${renderStickman({ x: 540, y: 515, scale: 1.08, shirt: SAGE, pose: beat.pose, expr: beat.expr, t, talking })}
+          ${renderStickman({ x: 1490, y: 525, scale: 0.96, shirt: MAROON, pose: "skeptical", expr: "deadpan", t, flip: true, blinkOffset: 0.9 })}
+          ${renderSideCaption(540, 290, beat.side, -4, pop)}
+          ${lt > 4.2 ? renderStickyNote(1335, 210, scene.sticky, 4, latePop) : ""}
+        `;
+      }
+
+      case "germany": {
+        const arc = clamp((lt - 1.2) / 2.2);
+        const sx = lerp(520, 1085, easeOutCubic(arc));
+        const sy = lerp(510, 480, arc) - Math.sin(arc * Math.PI) * 185;
+        return `
+          <!-- Plated Carp -->
+          <g transform="translate(460, 565) scale(${pop.toFixed(3)})">
+            <ellipse cx="0" cy="42" rx="185" ry="44" fill="#F1F5F9" stroke="${INK}" stroke-width="8"/>
+            <path d="M-125 10 Q-20 -75 105 -5 Q140 -48 158 10 Q140 62 105 24 Q-20 82 -125 10 Z" fill="#94A3B8" stroke="${INK}" stroke-width="9"/>
+            <circle cx="-68" cy="2" r="9" fill="${INK}"/>
+            <path d="M-15 -15 Q12 8 -15 30 M28 -15 Q54 8 28 30" fill="none" stroke="#E2E8F0" stroke-width="5"/>
+          </g>
+          <!-- Flying Shiny Fish Scale -> Wallet -->
+          <path d="M520 500 Q800 280 1080 470" fill="none" stroke="#0EA5E9" stroke-width="6" stroke-dasharray="14 14" opacity="0.55"/>
+          <g transform="translate(${sx.toFixed(1)}, ${sy.toFixed(1)}) rotate(${(arc*360).toFixed(0)})">
+            <path d="M0 -30 C30 -15 30 22 0 32 C-30 22 -30 -15 0 -30 Z" fill="#38BDF8" stroke="${INK}" stroke-width="7"/>
+            <circle cx="-6" cy="-6" r="8" fill="${WHITE}"/>
+          </g>
+          <!-- Open Leather Wallet -->
+          <g transform="translate(1090, 540) scale(${pop.toFixed(3)})">
+            <rect x="-110" y="-65" width="220" height="145" rx="18" fill="#78350F" stroke="${INK}" stroke-width="10"/>
+            <rect x="-85" y="-42" width="170" height="98" rx="8" fill="#92400E" stroke="${INK}" stroke-width="5" stroke-dasharray="10 8"/>
+            <circle cx="55" cy="8" r="24" fill="#FACC15" stroke="${INK}" stroke-width="5"/>
+            <text x="55" y="17" text-anchor="middle" font-family="${FONT}" font-size="28" font-weight="900" fill="${INK}">€</text>
+          </g>
+          ${renderStickman({ x: 1475, y: 525, scale: 1.08, shirt: MAROON, pose: beat.pose, expr: beat.expr, t, flip: true, talking })}
+          ${renderSideCaption(810, 290, beat.side, -4, pop, "#0284C7")}
+          ${lt > 4.2 ? renderStickyNote(1420, 200, scene.sticky, 4, latePop) : ""}
+        `;
+      }
+
+      case "scotland": {
+        const ang1 = lt * 6.4;
+        const ang2 = ang1 + Math.PI;
+        const ox = 860, oy = 415, rx = 250, ry = 175;
+        const f1x = ox + Math.cos(ang1) * rx, f1y = oy + Math.sin(ang1) * ry;
+        const f2x = ox + Math.cos(ang2) * rx, f2y = oy + Math.sin(ang2) * ry;
+        const drawFireball = (fx, fy) => `
+          <line x1="${ox}" y1="${oy+35}" x2="${fx.toFixed(1)}" y2="${fy.toFixed(1)}" stroke="${INK}" stroke-width="6"/>
+          <circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="48" fill="#EA580C" stroke="${INK}" stroke-width="7"/>
+          <circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="30" fill="#FACC15"/>
+          <circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="14" fill="#FEF08A"/>
+        `;
+        return `
+          <!-- Orbit Trail -->
+          <ellipse cx="${ox}" cy="${oy}" rx="${rx}" ry="${ry}" fill="none" stroke="#F97316" stroke-width="10" stroke-dasharray="28 18" opacity="0.45"/>
+          <!-- Dark Stonehaven Spotlight Disc -->
+          <circle cx="${ox}" cy="${oy + 120}" r="300" fill="#1E293B" opacity="0.08"/>
+          ${renderStickman({ x: ox, y: 525, scale: 1.06, shirt: MUSTARD, pose: "fireball", expr: beat.expr, t, talking })}
+          ${drawFireball(f1x, f1y)}
+          ${drawFireball(f2x, f2y)}
+          <!-- Panicked Neighbor Backing Away -->
+          ${renderStickman({ x: 1475, y: 530, scale: 0.98, shirt: MAROON, pose: "shocked", expr: "shocked", t, flip: true, sweat: true })}
+          ${renderSideCaption(1475, 290, beat.side, 6, pop, "#EA580C")}
+          ${lt > 4.2 ? renderStickyNote(210, 230, scene.sticky, -4, latePop) : ""}
+        `;
+      }
+
+      case "finland": {
+        const dropY = 390 + ((lt * 160) % 165);
+        return `
+          <!-- Ladle Pouring Molten Tin -->
+          <g transform="translate(530, 320) rotate(-26)">
+            <rect x="-130" y="-12" width="150" height="24" rx="8" fill="#475569" stroke="${INK}" stroke-width="7"/>
+            <path d="M10 -18 C65 -18 80 42 15 42 Z" fill="#64748B" stroke="${INK}" stroke-width="8"/>
+          </g>
+          <circle cx="575" cy="${dropY.toFixed(1)}" r="15" fill="#CBD5E1" stroke="${INK}" stroke-width="5"/>
+          <!-- Cold Water Bucket -->
+          <g transform="translate(580, 610)">
+            <path d="M-125 -55 L-98 135 L98 135 L125 -55 Z" fill="#3B82F6" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>
+            <ellipse cx="0" cy="-55" rx="125" ry="26" fill="#93C5FD" stroke="${INK}" stroke-width="8"/>
+          </g>
+          <!-- Weird Frozen Tin Blob -->
+          <g transform="translate(960, 515) scale(${pop.toFixed(3)})">
+            <circle r="115" fill="#F8FAFC" stroke="#6366F1" stroke-width="6" stroke-dasharray="14 10"/>
+            <path d="M-60 -15 Q-40 -75 18 -58 Q68 -48 64 12 Q84 55 18 60 Q-48 82 -68 28 Q-86 12 -60 -15 Z"
+                  fill="#94A3B8" stroke="${INK}" stroke-width="9" transform="rotate(${(Math.sin(t*1.6)*8).toFixed(1)})"/>
+          </g>
+          <!-- Interpretation Thought Bubbles -->
+          <g transform="translate(960, 260)">
+            <rect x="-200" y="-34" width="400" height="68" rx="34" fill="${WHITE}" stroke="${INK}" stroke-width="6"/>
+            <text x="0" y="10" text-anchor="middle" font-family="${FONT}" font-size="28" font-weight="900" fill="${INK}">
+              ${lt < 3.6 ? "BOAT?  BIRD?  HEART?" : "...DEFINITELY A POTATO."}
+            </text>
+          </g>
+          ${renderStickman({ x: 1410, y: 525, scale: 1.12, shirt: BLUE, pose: beat.pose, expr: beat.expr, t, flip: true, talking })}
+          ${renderSideCaption(1390, 290, beat.side, 5, pop, "#4F46E5")}
+          ${lt > 4.2 ? renderStickyNote(180, 215, scene.sticky, -3, latePop) : ""}
+        `;
+      }
+
+      default: { // outro
+        const cards = [
+          { x: 430, title: "ECUADOR", sub: "Burn Effigies", col: "#F97316" },
+          { x: 960, title: "ITALY", sub: "Lucky Lentils", col: "#16A34A" },
+          { x: 1490, title: "RUSSIA", sub: "Wish in Glass", col: "#2563EB" }
+        ];
+        return `
+          ${renderConfetti(lt, 34)}
+          <!-- 3-Circle Bonus Grid (Bendia style) -->
+          ${cards.map((c, i) => {
+            const p = easeOutBack(clamp((lt - i * 0.25) / 0.4));
+            return `<g transform="translate(${c.x}, 275) scale(${p.toFixed(3)})">
+              <circle r="102" fill="${WHITE}" stroke="${INK}" stroke-width="10"/>
+              <circle r="86" fill="${c.col}" opacity="0.14"/>
+              <text y="-6" text-anchor="middle" font-family="${FONT}" font-size="28" font-weight="900" fill="${c.col}">${c.title}</text>
+              <text y="30" text-anchor="middle" font-family="${FONT}" font-size="22" font-weight="800" fill="${INK}">${c.sub}</text>
+            </g>`;
+          }).join("")}
+          <!-- Same 3 Wishes -->
+          <g transform="translate(960, 465)">
+            <rect x="-440" y="-38" width="880" height="76" rx="16" fill="${YELLOW}" stroke="${INK}" stroke-width="8"/>
+            <text x="0" y="12" text-anchor="middle" font-family="${FONT}" font-size="35" font-weight="900" fill="${INK}">✓ MONEY   •   ✓ HEALTH   •   ✓ FRESH START</text>
+          </g>
+          ${renderStickman({ x: 540, y: 660, scale: 0.78, shirt: BLUE, pose: "celebrate", expr: "happy", t })}
+          ${renderStickman({ x: 1380, y: 660, scale: 0.78, shirt: MAROON, pose: "celebrate", expr: "happy", t, flip: true, blinkOffset: 1.1 })}
+          ${renderSideCaption(960, 725, "HAPPY NEW YEAR!", -2, pop)}
+        `;
+      }
+    }
+  }
+
+  // --- Master Frame Renderer ---
+  const state = {
+    t: 0,
+    playing: false,
+    lastPerf: 0,
+    onTwos: true,
+    showSubs: true,
+    hasAudio: false
+  };
+
+  function getActiveScene(t) {
+    return SCENES.find(s => t >= s.start && t < s.end) || SCENES[SCENES.length - 1];
+  }
+
+  function getActiveBeat(scene, t) {
+    let b = scene.beats[0];
+    for (const candidate of scene.beats) {
+      if (t >= candidate.at) b = candidate;
+    }
+    return b;
+  }
+
+  function buildFrameSvg(rawT) {
+    const t = clamp(rawT, 0, TOTAL_DURATION);
+    // "On twos" steps character pose evaluation to 15 Hz for authentic Bendia/cartoon snap
+    const animT = state.onTwos ? Math.floor(t * 15) / 15 : t;
+    const scene = getActiveScene(t);
+    const lt = Math.max(0, t - scene.start);
+    const animLt = Math.max(0, animT - scene.start);
+    const beat = getActiveBeat(scene, t);
+
+    // Subtle camera punch-in + impact micro-shake at beat start
+    const beatAge = Math.max(0, t - beat.at);
+    const shake = beatAge < 0.22 ? Math.sin(t * 70) * 7 * (1 - beatAge / 0.22) : 0;
+    const zoom = 1 + 0.025 * easeOutCubic(clamp(lt / 7.5));
+
+    return `
+      <rect width="1920" height="1080" fill="${WHITE}"/>
+      <g transform="translate(${(960 + shake).toFixed(1)}, 540) scale(${zoom.toFixed(4)}) translate(-960, -540)">
+        ${renderSceneContent(scene, animLt, animT, beat)}
+      </g>
+      ${renderHeader(scene, lt)}
+      ${renderSubtitle(beat.sub, state.showSubs)}
+    `;
+  }
+
+  const stageSvg = document.getElementById("stage");
+  const exportRoot = document.getElementById("exportRoot");
+  const playBtn = document.getElementById("playBtn");
+  const restartBtn = document.getElementById("restartBtn");
+  const scrubber = document.getElementById("scrubber");
+  const timeReadout = document.getElementById("timeReadout");
+  const chapterStrip = document.getElementById("chapterStrip");
+  const inspectorTitle = document.getElementById("inspectorTitle");
+  const inspectorPose = document.getElementById("inspectorPose");
+  const inspectorScript = document.getElementById("inspectorScript");
+  const motionModeBtn = document.getElementById("motionModeBtn");
+  const subtitleToggleBtn = document.getElementById("subtitleToggleBtn");
+  const audioInput = document.getElementById("audioInput");
+  const voiceAudio = document.getElementById("voiceAudio");
+  const audioStatus = document.getElementById("audioStatus");
+
+  const isExport = new URLSearchParams(window.location.search).get("export") === "1";
+  let exportSvg = null;
+
+  if (isExport) {
+    document.body.classList.add("export-mode");
+    exportRoot.innerHTML = `<div class="stage-shell"><svg id="exportSvg" viewBox="0 0 1920 1080" width="1920" height="1080" xmlns="http://www.w3.org/2000/svg"></svg></div>`;
+    exportSvg = document.getElementById("exportSvg");
+  }
+
+  function fmt(sec) {
+    const s = Math.floor(clamp(sec, 0, TOTAL_DURATION));
+    return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  }
+
+  function syncUi() {
+    const scene = getActiveScene(state.t);
+    const beat = getActiveBeat(scene, state.t);
+    scrubber.value = state.t.toFixed(2);
+    timeReadout.textContent = `${fmt(state.t)} / ${fmt(TOTAL_DURATION)}`;
+    inspectorTitle.textContent = `${scene.badge} — ${scene.country}`;
+    inspectorPose.textContent = `pose: ${beat.pose} · expr: ${beat.expr}`;
+    inspectorScript.textContent = scene.vo;
+    for (const btn of chapterStrip.querySelectorAll("button")) {
+      const active = btn.dataset.id === scene.id;
+      btn.style.background = active ? "var(--primary)" : "var(--background)";
+      btn.style.color = active ? "var(--primary-foreground)" : "var(--foreground)";
+    }
+  }
+
+  function render() {
+    const markup = buildFrameSvg(state.t);
+    if (isExport && exportSvg) {
+      exportSvg.innerHTML = markup;
+      return;
+    }
+    stageSvg.innerHTML = markup;
+    syncUi();
+  }
+
+  // Expose deterministic frame API for headless Playwright MP4 export
+  window.__TOTAL_DURATION = TOTAL_DURATION;
+  window.__renderAtTime = (t) => {
+    state.t = clamp(t, 0, TOTAL_DURATION);
+    render();
+  };
+
+  // Build chapter jump pills
+  SCENES.forEach(scene => {
+    const btn = document.createElement("button");
+    btn.dataset.id = scene.id;
+    btn.textContent = scene.country === "WORLDWIDE" ? "Intro" : scene.country === "GLOBAL" ? "Outro" : scene.country[0] + scene.country.slice(1).toLowerCase();
+    btn.className = "px-2.5 py-1 rounded-md border border-[var(--border)] text-xs font-medium whitespace-nowrap shrink-0 transition-opacity hover:opacity-85";
+    btn.onclick = () => {
+      state.t = scene.start;
+      if (state.hasAudio) voiceAudio.currentTime = Math.min(voiceAudio.duration || state.t, state.t);
+      render();
+    };
+    chapterStrip.appendChild(btn);
+  });
+
+  function tick(now) {
+    if (!state.playing) return;
+    if (state.hasAudio && !voiceAudio.paused) {
+      state.t = voiceAudio.currentTime;
+    } else {
+      const dt = (now - state.lastPerf) / 1000;
+      state.t += Math.min(dt, 0.1);
+    }
+    state.lastPerf = now;
+    if (state.t >= TOTAL_DURATION) {
+      state.t = TOTAL_DURATION;
+      state.playing = false;
+      playBtn.textContent = "Play";
+      if (state.hasAudio) voiceAudio.pause();
+    }
+    render();
+    if (state.playing) requestAnimationFrame(tick);
+  }
+
+  playBtn.onclick = () => {
+    if (state.playing) {
+      state.playing = false;
+      playBtn.textContent = "Play";
+      if (state.hasAudio) voiceAudio.pause();
+    } else {
+      if (state.t >= TOTAL_DURATION) state.t = 0;
+      state.playing = true;
+      state.lastPerf = performance.now();
+      playBtn.textContent = "Pause";
+      if (state.hasAudio) {
+        voiceAudio.currentTime = Math.min(voiceAudio.duration || state.t, state.t);
+        voiceAudio.play().catch(() => {});
+      }
+      requestAnimationFrame(tick);
+    }
+  };
+
+  restartBtn.onclick = () => {
+    state.t = 0;
+    if (state.hasAudio) voiceAudio.currentTime = 0;
+    render();
+  };
+
+  scrubber.oninput = (e) => {
+    state.t = parseFloat(e.target.value);
+    if (state.hasAudio && voiceAudio.duration) {
+      voiceAudio.currentTime = Math.min(voiceAudio.duration, state.t);
+    }
+    render();
+  };
+
+  motionModeBtn.onclick = () => {
+    state.onTwos = !state.onTwos;
+    motionModeBtn.textContent = state.onTwos ? "Motion: On Twos (15 Hz)" : "Motion: Smooth (30 Hz)";
+    render();
+  };
+
+  subtitleToggleBtn.onclick = () => {
+    state.showSubs = !state.showSubs;
+    subtitleToggleBtn.textContent = state.showSubs ? "Subtitles: ON" : "Subtitles: OFF";
+    render();
+  };
+
+  audioInput.onchange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    voiceAudio.src = url;
+    state.hasAudio = true;
+    audioStatus.textContent = `Loaded voiceover: ${file.name} — preview synced. Send this file when ready and I will run trim_and_time.py to cut dead air & export the synced MP4.`;
+  };
+
+  // Start on a rich hero frame? Start at 0.6s so Intro corkboard + stickman are already popped in cleanly on first view
+  state.t = isExport ? 0.0 : 0.6;
+  render();
+})();
+</script>
+</body>
+</html>

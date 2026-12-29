@@ -1,0 +1,467 @@
+{
+  "title": "Every Weird New Year Tradition Explained",
+  "version": "1.0.0",
+  "aspectRatio": "16:9",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "captureFps": 15,
+  "totalDuration": 94.0,
+  "voiceoverStatus": "script-ready (drop in recorded audio to run scripts/trim_and_time.py and re-sync)",
+  "scenes": [
+    {
+      "id": "intro",
+      "index": 0,
+      "badge": "INTRO",
+      "country": "WORLDWIDE",
+      "flag": "🌍",
+      "title": "EVERY NEW YEAR TRADITION",
+      "titleAccent": "EXPLAINED",
+      "start": 0.0,
+      "end": 7.0,
+      "voiceoverScript": "People around the world don't just count down to midnight. They smash plates, eat grapes in panic, and swing fireballs—all for a better year.",
+      "beats": [
+        {
+          "at": 0.0,
+          "subtitle": "People don't just count down to midnight...",
+          "sideCaption": "JUST WATCH.",
+          "pose": "explain",
+          "expression": "happy"
+        },
+        {
+          "at": 3.4,
+          "subtitle": "They smash plates, panic-eat grapes, and swing fire!",
+          "sideCaption": "TOTALLY NORMAL.",
+          "pose": "shocked",
+          "expression": "shocked"
+        }
+      ],
+      "stickyNote": "10+ REAL TRADITIONS • 1 GOAL: LUCK",
+      "shirtColor": "#6BAED6",
+      "accentColor": "#D9383A",
+      "sceneType": "intro"
+    },
+    {
+      "id": "spain",
+      "index": 1,
+      "badge": "#1 / 10",
+      "country": "SPAIN",
+      "flag": "ES",
+      "title": "SPAIN:",
+      "titleAccent": "12 GRAPES IN 12 SECONDS",
+      "start": 7.0,
+      "end": 15.0,
+      "voiceoverScript": "In Spain, you eat twelve grapes at midnight—one for every chime of the clock. Started in 1909 when grape growers had way too many grapes to sell.",
+      "beats": [
+        {
+          "at": 7.0,
+          "subtitle": "Eat 12 grapes at midnight — 1 per clock chime.",
+          "sideCaption": "EASY, RIGHT?",
+          "pose": "explain",
+          "expression": "talk"
+        },
+        {
+          "at": 10.0,
+          "subtitle": "Miss the tempo and you're basically speedrunning choking.",
+          "sideCaption": "CHOKING FOR LUCK",
+          "pose": "shocked",
+          "expression": "shocked"
+        },
+        {
+          "at": 12.6,
+          "subtitle": "Origin: 1909 Alicante grape surplus turned iconic.",
+          "sideCaption": "GENIUS MARKETING",
+          "pose": "skeptical",
+          "expression": "skeptical"
+        }
+      ],
+      "stickyNote": "1909: TOO MANY GRAPES!",
+      "shirtColor": "#6BAED6",
+      "accentColor": "#D9383A",
+      "sceneType": "spain"
+    },
+    {
+      "id": "denmark",
+      "index": 2,
+      "badge": "#2 / 10",
+      "country": "DENMARK",
+      "flag": "DK",
+      "title": "DENMARK:",
+      "titleAccent": "PLATES & CHAIR JUMPS",
+      "start": 15.0,
+      "end": 23.0,
+      "voiceoverScript": "In Denmark, people smash old plates on their friends' doorsteps—bigger pile means more friends. Then they literally stand on a chair and jump into January.",
+      "beats": [
+        {
+          "at": 15.0,
+          "subtitle": "Smash old plates on your friend's doorstep for love.",
+          "sideCaption": "BEST FRIEND = MESS",
+          "pose": "throw",
+          "expression": "happy"
+        },
+        {
+          "at": 18.4,
+          "subtitle": "Then stand on a chair and literally jump into the New Year!",
+          "sideCaption": "DO NOT MISS.",
+          "pose": "jump",
+          "expression": "talk"
+        },
+        {
+          "at": 20.8,
+          "subtitle": "More shards = more friends. Forgetting to jump = bad luck.",
+          "sideCaption": "CLEANUP LATER...",
+          "pose": "neutral",
+          "expression": "deadpan"
+        }
+      ],
+      "stickyNote": "BIGGER PILE = MORE FRIENDS",
+      "shirtColor": "#A63A50",
+      "accentColor": "#D9383A",
+      "sceneType": "denmark"
+    },
+    {
+      "id": "japan",
+      "index": 3,
+      "badge": "#3 / 10",
+      "country": "JAPAN",
+      "flag": "JP",
+      "title": "JAPAN:",
+      "titleAccent": "108 BELLS & SOBA",
+      "start": 23.0,
+      "end": 31.0,
+      "voiceoverScript": "Japanese Buddhist temples ring their bells 108 times to clear away earthly desires—107 before midnight and the final one in the new year. Plus buckwheat soba noodles for a long life.",
+      "beats": [
+        {
+          "at": 23.0,
+          "subtitle": "Temples ring bells 108 times to cleanse the old year.",
+          "sideCaption": "BONG... x108",
+          "pose": "explain",
+          "expression": "talk"
+        },
+        {
+          "at": 26.2,
+          "subtitle": "107 strikes in December, the 108th rings in January.",
+          "sideCaption": "PERFECT TIMING",
+          "pose": "shocked",
+          "expression": "happy"
+        },
+        {
+          "at": 28.6,
+          "subtitle": "Toshikoshi soba noodles symbolize longevity & cutting bad luck.",
+          "sideCaption": "SLURP = +100 HP",
+          "pose": "slurp",
+          "expression": "happy"
+        }
+      ],
+      "stickyNote": "JOYA NO KANE: 108 DESIRES",
+      "shirtColor": "#6E9F75",
+      "accentColor": "#D9383A",
+      "sceneType": "japan"
+    },
+    {
+      "id": "colombia",
+      "index": 4,
+      "badge": "#4 / 10",
+      "country": "COLOMBIA",
+      "flag": "CO",
+      "title": "COLOMBIA:",
+      "titleAccent": "EMPTY SUITCASE WALK",
+      "start": 31.0,
+      "end": 39.0,
+      "voiceoverScript": "Want to travel more? In Colombia, you grab an empty suitcase at midnight and take it for a walk around the block to summon adventures.",
+      "beats": [
+        {
+          "at": 31.0,
+          "subtitle": "Want to travel more next year? Pack... literally nothing.",
+          "sideCaption": "ZERO PACKING",
+          "pose": "explain",
+          "expression": "happy"
+        },
+        {
+          "at": 34.0,
+          "subtitle": "Walk an empty suitcase around the block at midnight!",
+          "sideCaption": "AIRPORT ENERGY",
+          "pose": "walk",
+          "expression": "talk"
+        },
+        {
+          "at": 36.6,
+          "subtitle": "Neighbors might stare, but your passport is manifesting.",
+          "sideCaption": "WHERE'S THE FLIGHT?",
+          "pose": "skeptical",
+          "expression": "skeptical"
+        }
+      ],
+      "stickyNote": "EMPTY BAG = FULL PASSPORT",
+      "shirtColor": "#E0B44C",
+      "accentColor": "#D9383A",
+      "sceneType": "colombia"
+    },
+    {
+      "id": "brazil",
+      "index": 5,
+      "badge": "#5 / 10",
+      "country": "BRAZIL",
+      "flag": "BR",
+      "title": "BRAZIL:",
+      "titleAccent": "7 WAVES IN WHITE",
+      "start": 39.0,
+      "end": 47.0,
+      "voiceoverScript": "In Brazil, millions dress head-to-toe in white, hit the beach, and jump over seven ocean waves—one wish for every wave you clear.",
+      "beats": [
+        {
+          "at": 39.0,
+          "subtitle": "Dress head-to-toe in white and head straight to the beach.",
+          "sideCaption": "FRESH DRIP",
+          "pose": "neutral",
+          "expression": "happy"
+        },
+        {
+          "at": 42.0,
+          "subtitle": "Jump 7 ocean waves at midnight — 1 wish per wave!",
+          "sideCaption": "MIDNIGHT CARDIO",
+          "pose": "wavejump",
+          "expression": "talk"
+        },
+        {
+          "at": 44.8,
+          "subtitle": "Pro tip: don't turn your back on wave number 8.",
+          "sideCaption": "SOAKED.",
+          "pose": "shocked",
+          "expression": "shocked"
+        }
+      ],
+      "stickyNote": "WHITE = PEACE • 7 WISHES",
+      "shirtColor": "#F4F4F5",
+      "accentColor": "#2563EB",
+      "sceneType": "brazil"
+    },
+    {
+      "id": "philippines",
+      "index": 6,
+      "badge": "#6 / 10",
+      "country": "PHILIPPINES",
+      "flag": "PH",
+      "title": "PHILIPPINES:",
+      "titleAccent": "12 ROUND FRUITS",
+      "start": 47.0,
+      "end": 55.0,
+      "voiceoverScript": "In the Philippines, round shapes look like coins—so families put twelve different round fruits on the Media Noche table, one for every month of wealth.",
+      "beats": [
+        {
+          "at": 47.0,
+          "subtitle": "If it's round, it looks like a coin — so it means wealth.",
+          "sideCaption": "CIRCLE = MONEY",
+          "pose": "explain",
+          "expression": "happy"
+        },
+        {
+          "at": 50.0,
+          "subtitle": "Gather 12 kinds of round fruits for the midnight table!",
+          "sideCaption": "NO CUBES ALLOWED",
+          "pose": "celebrate",
+          "expression": "coin"
+        },
+        {
+          "at": 52.8,
+          "subtitle": "Oranges, apples, grapes, pomelos — 12 months of abundance.",
+          "sideCaption": "FRUIT STOCKS UP",
+          "pose": "neutral",
+          "expression": "happy"
+        }
+      ],
+      "stickyNote": "MEDIA NOCHE: 12 MONTHS",
+      "shirtColor": "#6BAED6",
+      "accentColor": "#EAB308",
+      "sceneType": "philippines"
+    },
+    {
+      "id": "greece",
+      "index": 7,
+      "badge": "#7 / 10",
+      "country": "GREECE",
+      "flag": "GR",
+      "title": "GREECE:",
+      "titleAccent": "THE LUCKY DOOR ONION",
+      "start": 55.0,
+      "end": 63.0,
+      "voiceoverScript": "In parts of Greece, people hang a giant onion on their front door on New Year's Eve. Onions sprout new growth out of nowhere—symbolizing renewal and rebirth.",
+      "beats": [
+        {
+          "at": 55.0,
+          "subtitle": "In parts of Greece, hang a giant onion on your front door.",
+          "sideCaption": "SHREK APPROVED",
+          "pose": "hang",
+          "expression": "happy"
+        },
+        {
+          "at": 58.2,
+          "subtitle": "Because onions keep sprouting even when you forget them!",
+          "sideCaption": "UNSTOPPABLE.",
+          "pose": "explain",
+          "expression": "talk"
+        },
+        {
+          "at": 60.6,
+          "subtitle": "Bonus: smash a pomegranate on the doorstep for abundance.",
+          "sideCaption": "DOORSTEP DECOR",
+          "pose": "skeptical",
+          "expression": "deadpan"
+        }
+      ],
+      "stickyNote": "ONION = REBIRTH & GROWTH",
+      "shirtColor": "#6E9F75",
+      "accentColor": "#D9383A",
+      "sceneType": "greece"
+    },
+    {
+      "id": "germany",
+      "index": 8,
+      "badge": "#8 / 10",
+      "country": "GERMANY",
+      "flag": "DE",
+      "title": "GERMANY:",
+      "titleAccent": "FISH SCALE IN WALLET",
+      "start": 63.0,
+      "end": 71.0,
+      "voiceoverScript": "Some German households serve carp for New Year's—then tuck one shiny fish scale inside their wallet all year to attract money.",
+      "beats": [
+        {
+          "at": 63.0,
+          "subtitle": "Serve carp for New Year's dinner in some German homes.",
+          "sideCaption": "CLASSIC MEAL",
+          "pose": "explain",
+          "expression": "talk"
+        },
+        {
+          "at": 66.0,
+          "subtitle": "Then slide one shiny fish scale straight into your wallet!",
+          "sideCaption": "SMELLS LIKE RICH",
+          "pose": "showitem",
+          "expression": "happy"
+        },
+        {
+          "at": 68.6,
+          "subtitle": "Why? Shiny silver scales look just like little coins.",
+          "sideCaption": "CASHIER: \"...HUH?\"",
+          "pose": "skeptical",
+          "expression": "deadpan"
+        }
+      ],
+      "stickyNote": "CARP SCALE = COIN MAGNET",
+      "shirtColor": "#A63A50",
+      "accentColor": "#0EA5E9",
+      "sceneType": "germany"
+    },
+    {
+      "id": "scotland",
+      "index": 9,
+      "badge": "#9 / 10",
+      "country": "SCOTLAND",
+      "flag": "SC",
+      "title": "SCOTLAND:",
+      "titleAccent": "SWINGING FIREBALLS",
+      "start": 71.0,
+      "end": 79.0,
+      "voiceoverScript": "Forget polite sparklers. Every Hogmanay in Stonehaven, Scotland, locals march down High Street swinging blazing balls of fire on wires over their heads.",
+      "beats": [
+        {
+          "at": 71.0,
+          "subtitle": "Forget sparklers. Stonehaven goes full boss mode.",
+          "sideCaption": "OH BOY.",
+          "pose": "explain",
+          "expression": "talk"
+        },
+        {
+          "at": 74.0,
+          "subtitle": "Locals swing blazing fireballs on wires right overhead!",
+          "sideCaption": "DO NOT TRY AT HOME",
+          "pose": "fireball",
+          "expression": "shocked"
+        },
+        {
+          "at": 76.6,
+          "subtitle": "An old Hogmanay ritual to burn away evil spirits.",
+          "sideCaption": "PURE CINEMA",
+          "pose": "celebrate",
+          "expression": "happy"
+        }
+      ],
+      "stickyNote": "STONEHAVEN HOGMANAY",
+      "shirtColor": "#E0B44C",
+      "accentColor": "#EA580C",
+      "sceneType": "scotland"
+    },
+    {
+      "id": "finland",
+      "index": 10,
+      "badge": "#10 / 10",
+      "country": "FINLAND",
+      "flag": "FI",
+      "title": "FINLAND:",
+      "titleAccent": "MOLTEN TIN FORTUNES",
+      "start": 79.0,
+      "end": 87.0,
+      "voiceoverScript": "In Finland, an old tradition melts tin and pours it into cold water so it freezes into weird shapes—then everyone reads their future from the shadows.",
+      "beats": [
+        {
+          "at": 79.0,
+          "subtitle": "Pour melted tin into cold water and read the frozen shape.",
+          "sideCaption": "SCIENCE? MAGIC?",
+          "pose": "pour",
+          "expression": "talk"
+        },
+        {
+          "at": 82.0,
+          "subtitle": "Boat = travel. Bird = happiness. Heart = romance.",
+          "sideCaption": "SQUINTS HARD",
+          "pose": "skeptical",
+          "expression": "skeptical"
+        },
+        {
+          "at": 84.6,
+          "subtitle": "Mine always looks like a lumpy potato.",
+          "sideCaption": "\"...POTATO?\"",
+          "pose": "neutral",
+          "expression": "deadpan"
+        }
+      ],
+      "stickyNote": "BOAT=TRIP • BIRD=JOY",
+      "shirtColor": "#6BAED6",
+      "accentColor": "#6366F1",
+      "sceneType": "finland"
+    },
+    {
+      "id": "outro",
+      "index": 11,
+      "badge": "BONUS",
+      "country": "WRAP-UP",
+      "flag": "🎉",
+      "title": "DIFFERENT CUSTOMS,",
+      "titleAccent": "SAME 3 WISHES",
+      "start": 87.0,
+      "end": 94.0,
+      "voiceoverScript": "Whether it's burning effigies in Ecuador, eating lentils in Italy, or tossing a wish note into champagne—we all want the same three things: more luck, better health, and a fresh start. Happy New Year!",
+      "beats": [
+        {
+          "at": 87.0,
+          "subtitle": "Ecuador: effigies • Italy: lentils • Russia: burned wish notes",
+          "sideCaption": "HONORABLE MENTIONS",
+          "pose": "explain",
+          "expression": "happy"
+        },
+        {
+          "at": 90.4,
+          "subtitle": "Same 3 wishes: Money, Health & a Fresh Start!",
+          "sideCaption": "HAPPY NEW YEAR!",
+          "pose": "celebrate",
+          "expression": "happy"
+        }
+      ],
+      "stickyNote": "DROP YOUR VOICEOVER TO SYNC!",
+      "shirtColor": "#6BAED6",
+      "accentColor": "#D9383A",
+      "sceneType": "outro"
+    }
+  ]
+}
